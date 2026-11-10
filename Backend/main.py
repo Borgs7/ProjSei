@@ -5,7 +5,7 @@ from database import engine, get_db
 import models
 
 # Import routers
-from routers import calculations, scenarios, statistics, hazards
+from routers import calculations, scenarios, statistics, hazards, gravmag
 
 # ============================================
 # SEISCANPH API - v2.0
@@ -44,6 +44,7 @@ app.include_router(calculations.router)
 app.include_router(scenarios.router)
 app.include_router(statistics.router)
 app.include_router(hazards.router)
+app.include_router(gravmag.router)   # provisional, unpublished survey data — local API only
 
 
 # ============================================
