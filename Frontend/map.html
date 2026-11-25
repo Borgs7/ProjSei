@@ -143,16 +143,16 @@
                     </div>
                 </div>
 
-                <!-- Provisional survey layers: shown only when the local API is reachable
-                     (js/gravmag-layer.js). Data comes from the API only — never stored here. -->
-                <div class="grp" id="gravmag-group" hidden>
+                <!-- Provisional survey layers (js/gravmag-layer.js): LIMITED public version from
+                     data/gravmag_public.geojson (~1 km locations, relative levels only). Always shown. -->
+                <div class="grp" id="gravmag-group">
                     <h3>Geophysical surveys · <span class="prov">provisional</span></h3>
-                    <div class="lyr is-loading" data-layer="gravity" data-sub="Field stations · compiled anomaly">
+                    <div class="lyr is-loading" data-layer="gravity" data-sub="Field survey · compiled levels">
                         <span class="sw sw-border" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="#fff" stroke="#002460" stroke-width="1.8"/></svg></span>
                         <span class="t"><b>Gravity</b><small class="lyr-sub">Loading…</small></span>
                         <button type="button" class="tog" role="switch" aria-checked="false" aria-label="Gravity survey" disabled></button>
                     </div>
-                    <div class="lyr is-loading" data-layer="magnetic" data-sub="Field stations · compiled anomaly">
+                    <div class="lyr is-loading" data-layer="magnetic" data-sub="Field survey · compiled levels">
                         <span class="sw sw-border" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" fill="#fff" stroke="#002460" stroke-width="1.8"/></svg></span>
                         <span class="t"><b>Magnetic</b><small class="lyr-sub">Loading…</small></span>
                         <button type="button" class="tog" role="switch" aria-checked="false" aria-label="Magnetic survey" disabled></button>
@@ -182,19 +182,12 @@
                 <div class="elev" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <div class="elev-l"><span>&lt; −3,000 m</span><span>0 m</span><span>&gt; 2,000 m</span></div>
 
-                <!-- Provisional survey layers (js/gravmag-layer.js): hidden unless the local API is
-                     reachable; colour-scale limits are filled in from the API data at runtime -->
-                <div id="gravmag-legend" hidden>
+                <!-- Provisional survey layers: swatches built by js/gravmag-layer.js from the
+                     same colours as the map. Relative levels only — no numbers or units. -->
+                <div id="gravmag-legend">
                     <h4>Geophysical surveys · <span class="prov">provisional</span></h4>
-                    <div class="lk"><svg width="34" height="12" aria-hidden="true"><circle cx="17" cy="6" r="4.5" fill="#fff" stroke="#002460" stroke-width="1.6"/></svg>Gravity field station</div>
-                    <div class="lk"><svg width="34" height="12" aria-hidden="true"><rect x="12.5" y="1.5" width="9" height="9" fill="#fff" stroke="#002460" stroke-width="1.6"/></svg>Magnetic field station</div>
-                    <p class="gm-leg-sub">Bouguer anomaly (compiled)</p>
-                    <div class="gm-ramp" id="gm-gravity-ramp"></div>
-                    <div class="mmi-k mono" id="gm-gravity-range"><span>Switch the layer on to load values</span></div>
-                    <p class="gm-leg-sub">Magnetic anomaly (compiled)</p>
-                    <div class="gm-ramp" id="gm-magnetic-ramp"></div>
-                    <div class="mmi-k mono" id="gm-magnetic-range"><span>Switch the layer on to load values</span></div>
-                    <p class="gm-notice">Provisional — unpublished research data (RWG, UP NIGS). Not for distribution.</p>
+                    <div id="gravmag-legend-items"></div>
+                    <p class="gm-notice">Provisional research data (RWG, UP NIGS). Locations are approximate (~1 km).</p>
                 </div>
             </div>
 

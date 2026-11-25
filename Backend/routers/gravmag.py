@@ -1,10 +1,12 @@
 """
 Gravity & magnetic survey layers — PROVISIONAL, unpublished RWG / UP NIGS field data.
 
-This data is not cleared for public release. It lives only in the local PostgreSQL
-database (gravity_stations, magnetic_stations, anomaly_points — loaded by
-scripts/import_gravmag.py) and is served only by this API. Never copy it into
-the repo or Frontend/ (no GeoJSON/CSV/JSON exports, no hardcoded coordinates).
+The full data is not cleared for public release. It lives only in the local
+PostgreSQL database (gravity_stations, magnetic_stations, anomaly_points — loaded by
+scripts/import_gravmag.py) and is served at full precision only by this API, for
+local use. Never copy it into the repo or Frontend/. The public site uses only the
+LIMITED export made by scripts/export_gravmag_public.py (~1 km locations, relative
+levels 1-5, no values) and does not call this endpoint.
 
 Mount in main.py:
     from routers import gravmag

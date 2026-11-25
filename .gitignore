@@ -43,10 +43,13 @@ npm-debug.log*
 node_modules/
 
 # Unpublished survey data (RWG, UP NIGS) must never be committed: it is served
-# only by the local API from the database. Safety net for exports/spreadsheets.
+# (full precision) only by the local API from the database. Safety net for exports/spreadsheets.
 *.[xX][lL][sS][xX]
 gravmag_data/
 *[gG][rR][aA][vV]*.[gG][eE][oO][jJ][sS][oO][nN]
 *[gG][rR][aA][vV]*.[cC][sS][vV]
 *[mM][aA][gG]*.[gG][eE][oO][jJ][sS][oO][nN]
 *[mM][aA][gG]*.[cC][sS][vV]
+# Exception: the LIMITED public export (rounded ~1 km locations, relative levels only),
+# made by Backend/scripts/export_gravmag_public.py. Nothing else from the surveys.
+!Frontend/data/gravmag_public.geojson

@@ -1126,7 +1126,7 @@ input:focus-visible {
 }
 
 /* ============================================
-   GEOPHYSICAL SURVEYS (js/gravmag-layer.js) — provisional, local API only
+   GEOPHYSICAL SURVEYS (js/gravmag-layer.js) — provisional, limited public version
    ============================================ */
 .prov {
     text-transform: none;
@@ -1134,23 +1134,41 @@ input:focus-visible {
     color: var(--red);
 }
 
-/* Magnetic field station marker (gravity stations are circle markers) */
-.gm-square {
-    border: 1.5px solid var(--navy);
-    background: #fff;
+/* Magnetic points are squares (gravity points are circle markers).
+   The fill colour is set on the inner span by js/gravmag-layer.js. */
+.gm-sq span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #fff;   /* compilation points: thin white outline */
 }
 
-.gm-leg-sub {
-    margin: 10px 0 4px;
+.gm-sq-field span {
+    border: 1.5px solid var(--navy);   /* field-survey points: white, navy outline */
+}
+
+/* Legend */
+.gm-leg-kind {
+    margin: 10px 0 2px;
     font-size: 12px;
+    font-weight: 600;
     color: var(--ink-soft);
 }
 
-.gm-ramp {
-    height: 12px;
-    border: 1px solid var(--line-2);
-    border-radius: 6px;
-    background: var(--line);   /* until the data (and so the scale) has loaded */
+.gm-swatch {
+    display: block;
+    flex: none;
+}
+
+.gm-levels {
+    flex-wrap: wrap;
+    row-gap: 2px;
+}
+
+.gm-level-swatches {
+    display: flex;
+    gap: 2px;
+    flex: none;
 }
 
 .gm-notice {

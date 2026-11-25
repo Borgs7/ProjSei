@@ -43,7 +43,6 @@ async function checkAPIConnection() {
                 `;
             }
             console.log(`✓ API connected | ${data.seismic_points_loaded} points`);
-            announceAPIStatus(true);
         } else {
             throw new Error(data.error || 'Unhealthy');
         }
@@ -60,14 +59,7 @@ async function checkAPIConnection() {
         }
         console.info('API offline. To use live data, run the backend: uvicorn main:app --reload');
         loadStaticPGAData();
-        announceAPIStatus(false);
     }
-}
-
-// Lets backend-only features (e.g. js/gravmag-layer.js) react to the health check
-// without running their own: listen for the 'seiscan:api-status' event.
-function announceAPIStatus(connected) {
-    document.dispatchEvent(new CustomEvent('seiscan:api-status', { detail: { connected, apiBase: API_BASE } }));
 }
 
 // ============================================
