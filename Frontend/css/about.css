@@ -74,6 +74,7 @@
 }
 
 .glance-list dt {
+    line-height: 1.65;   /* label/button: keeps its size now that body text is 1.5 */
     margin-bottom: 4px;
     font-family: var(--font-mono);
     font-weight: 600;
@@ -109,6 +110,7 @@
 }
 
 .objective-num {
+    line-height: 1.65;   /* label/button: keeps its size now that body text is 1.5 */
     display: block;
     margin-bottom: 14px;
     font-family: var(--font-mono);
@@ -126,7 +128,7 @@
 
 .objective-card p {
     font-size: 0.98rem;
-    line-height: 1.6;
+    line-height: 1.5;
     color: var(--ink-soft);
 }
 
@@ -170,7 +172,7 @@
     max-width: 640px;
     margin: 20px auto 0;
     font-size: 0.85rem;
-    line-height: 1.6;
+    line-height: 1.5;
     color: var(--slate);
 }
 
@@ -235,6 +237,7 @@
 }
 
 .leader-role {
+    line-height: 1.65;   /* label/button: keeps its size now that body text is 1.5 */
     margin-top: 8px;
     font-family: var(--font-mono);
     font-weight: 600;
