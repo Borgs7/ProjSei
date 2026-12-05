@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hazard Map — SeiScanPH</title>
-    <meta name="description" content="SeiScanPH hazard map: click anywhere to estimate shaking intensity in the M7.1 Calapan earthquake scenario and find the nearest active fault.">
+    <meta name="description" content="SeiScanPH hazard map: set an earthquake's epicenter, magnitude and depth to see its predicted shaking intensity, and find the nearest active fault.">
 
     <!-- Fonts: Archivo (headings/nav/buttons), Public Sans (body), JetBrains Mono (labels) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,20 +48,41 @@
 
         <!-- SIDE PANEL -->
         <aside class="side" id="side-panel" aria-label="Map panel">
-            <section class="scen" aria-label="Active scenario">
-                <div class="lbl">Active scenario</div>
-                <div class="row">
-                    <span class="mag">M7.1</span>
-                    <div><h2>Calapan Earthquake</h2><p>Oriental Mindoro</p></div>
+            <!-- EARTHQUAKE SCENARIO: js/scenario-panel.js (checks use js/pga-model.js) -->
+            <section class="scen" aria-labelledby="scn-title">
+                <div class="scn-head">
+                    <h2 class="lbl" id="scn-title">Earthquake scenario</h2>
+                    <span class="scn-tag">Predicted (theoretical)</span>
                 </div>
-                <div class="meta">
-                    <span><b>DEPTH</b>10 km</span>
-                    <span><b>EPICENTER</b>13.43°N, 121.02°E</span>
-                </div>
-                <div class="note">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F5CC78" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-                    A modelled "what-if" scenario, not a forecast.
-                </div>
+                <form id="scn-form" novalidate>
+                    <div class="scn-epi">
+                        <span class="scn-legend" id="scn-epi-label">Epicenter</span>
+                        <button type="button" class="scn-pick" id="scn-pick" aria-pressed="false" aria-describedby="scn-epi-label">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+                            <span>Pick on map</span>
+                        </button>
+                    </div>
+                    <div class="scn-grid">
+                        <label class="scn-field">Latitude °N
+                            <input id="scn-lat" type="number" step="any" min="0" max="25" inputmode="decimal" placeholder="13.4251" aria-describedby="scn-error">
+                        </label>
+                        <label class="scn-field">Longitude °E
+                            <input id="scn-lon" type="number" step="any" min="112" max="132" inputmode="decimal" placeholder="121.0220" aria-describedby="scn-error">
+                        </label>
+                        <label class="scn-field">Magnitude (M)
+                            <input id="scn-mag" type="number" step="0.1" min="5" max="8" inputmode="decimal" placeholder="5.0–8.0" aria-describedby="scn-error">
+                        </label>
+                        <label class="scn-field">Depth (km)
+                            <input id="scn-depth" type="number" step="any" min="0" max="100" inputmode="decimal" value="10" aria-describedby="scn-error">
+                        </label>
+                    </div>
+                    <ul class="scn-err" id="scn-error" role="alert" hidden></ul>
+                    <div class="scn-actions">
+                        <button type="submit" class="scn-calc">Calculate</button>
+                        <button type="button" class="scn-ex" id="scn-example">Calapan M7.1 example</button>
+                    </div>
+                </form>
+                <p class="note" id="scn-status" aria-live="polite"></p>
             </section>
 
             <div class="tabs" role="tablist" aria-label="Panel sections">
@@ -83,24 +104,20 @@
 
                 <div class="grp">
                     <h3>Earthquake scenario</h3>
-                    <div class="lyr is-loading" data-layer="pga" data-sub="Modelled PGA, shown as MMI">
+                    <!-- Both rows are registered by js/scenario-panel.js on the first Calculate -->
+                    <div class="lyr is-waiting" data-layer="pga" data-sub="Predicted (theoretical) · MMI">
                         <span class="sw sw-pga" aria-hidden="true"></span>
-                        <span class="t"><b>Shaking intensity</b><small class="lyr-sub">Loading…</small></span>
-                        <button type="button" class="tog" role="switch" aria-checked="false" aria-label="Shaking intensity" disabled></button>
+                        <span class="t"><b>Shaking intensity</b><small class="lyr-sub">Calculate a scenario first</small></span>
+                        <button type="button" class="tog" role="switch" aria-checked="false" aria-label="Shaking intensity, predicted" disabled></button>
                     </div>
                     <div class="opac" data-opacity-for="pga">
                         <label for="op-pga">Opacity</label>
                         <input id="op-pga" type="range" min="0" max="100" value="70" disabled>
                         <output for="op-pga">70%</output>
                     </div>
-                    <div class="lyr is-loading" data-layer="contours" data-sub="PGA contour lines">
-                        <span class="sw sw-contours" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff7800" stroke-width="2"><path d="M3 15c3-4 6-4 9 0s6 4 9 0M3 9c3-4 6-4 9 0s6 4 9 0"/></svg></span>
-                        <span class="t"><b>Intensity contours</b><small class="lyr-sub">Loading…</small></span>
-                        <button type="button" class="tog" role="switch" aria-checked="false" aria-label="Intensity contours" disabled></button>
-                    </div>
-                    <div class="lyr is-loading" data-layer="epicenter" data-sub="M7.1 Calapan">
+                    <div class="lyr is-waiting" data-layer="epicenter" data-sub="Scenario epicenter">
                         <span class="sw sw-red" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="#B4111A"/></svg></span>
-                        <span class="t"><b>Epicenter</b><small class="lyr-sub">Loading…</small></span>
+                        <span class="t"><b>Epicenter</b><small class="lyr-sub">Calculate a scenario first</small></span>
                         <button type="button" class="tog" role="switch" aria-checked="false" aria-label="Epicenter" disabled></button>
                     </div>
                 </div>
@@ -165,10 +182,11 @@
 
             <!-- LEGEND -->
             <div class="pane leg" id="p-legend" role="tabpanel" aria-labelledby="tab-legend" hidden>
-                <h4>Shaking intensity (MMI)</h4>
+                <h4>Shaking intensity (MMI) · predicted</h4>
                 <div class="mmi" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <div class="mmi-l" aria-hidden="true"><span>I</span><span>II</span><span>III</span><span>IV</span><span>V</span><span>VI</span><span>VII</span><span>VIII</span><span>IX</span><span>X</span></div>
                 <div class="mmi-k"><span>Not felt</span><span>Moderate</span><span>Extreme</span></div>
+                <p class="leg-note">Predicted (theoretical), up to 300 km from the epicenter: Fukushima &amp; Tanaka (1990), converted to MMI with Wald et al. (1999).</p>
 
                 <h4>Faults</h4>
                 <div class="lk"><svg width="34" height="10" aria-hidden="true"><path d="M1 5h32" stroke="#d62728" stroke-width="3"/></svg>Active fault (PHIVOLCS)</div>
@@ -193,17 +211,18 @@
 
             <!-- ABOUT -->
             <div class="pane about" id="p-about" role="tabpanel" aria-labelledby="tab-about" hidden>
-                <p>Click anywhere in the study area to estimate how strongly the ground would shake in the M7.1 Calapan scenario, and how far the nearest active fault is.</p>
+                <p>Set an earthquake's epicenter, magnitude and depth under Earthquake scenario and press Calculate. The map then shows the predicted shaking up to 300 km from the epicenter. Click any spot to see its predicted ground acceleration and how far the nearest active fault is.</p>
+                <p>Predicted with Fukushima &amp; Tanaka (1990). Average ground conditions; actual shaking can be about 1.6x higher or lower.</p>
                 <dl>
+                    <div><dt>Ground motion</dt><dd>Fukushima &amp; Tanaka (1990), BSSA 80(4). Peak ground acceleration from magnitude (M 5.0–8.0) and distance to the hypocenter, up to 300 km; ±1σ range shown</dd></div>
                     <div><dt>Intensity</dt><dd>PGA → MMI using Wald et al. (1999)</dd></div>
-                    <div><dt>Interpolation</dt><dd>Inverse distance weighting, 8 nearest points</dd></div>
                     <div><dt>Active faults</dt><dd>PHIVOLCS active fault catalogue</dd></div>
                     <div><dt>Research faults</dt><dd>Austria et al. (2023); Frias et al. (2019); Rohrlach (2012); Bacud (1997)</dd></div>
                     <div><dt>Bathymetry</dt><dd>GEBCO Compilation Group (2026) GEBCO 2026 Grid</dd></div>
                     <div><dt>Base maps</dt><dd>© OpenStreetMap contributors; © CARTO; © Esri (Sources: Esri, USGS, NOAA)</dd></div>
                     <div><dt>Place names</dt><dd>PSA PSGC boundaries (2026), via philippines-json-maps (MIT)</dd></div>
                 </dl>
-                <p class="disclaimer"><strong>This is a modelled scenario, not a forecast.</strong> It does not replace a site-specific engineering assessment.</p>
+                <p class="disclaimer"><strong>Predicted (theoretical) shaking, not a forecast.</strong> It does not replace a site-specific engineering assessment.</p>
             </div>
 
             <div class="side-foot"><span>Data: PHIVOLCS · GEBCO · PSA · OSM</span><a href="resources.html">Resources →</a></div>
@@ -219,14 +238,14 @@
 
             <div class="hint" id="map-hint">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F5CC78" stroke-width="2.4" aria-hidden="true"><path d="M5 3l14 8-6 2-2 6z"/></svg>
-                Click the map to see <b>shaking intensity</b> at any spot
+                Set an earthquake in the panel, then click the map to see <b>predicted shaking</b>
             </div>
             <div class="toast" id="map-toast" role="status" hidden></div>
 
             <!-- RESULTS CARD: filled by js/results-card.js -->
             <section class="card" id="result-card" aria-label="Location details" aria-live="polite" hidden>
                 <div class="band" id="rc-band">
-                    <div class="k" id="rc-kicker">Expected shaking</div>
+                    <div class="k" id="rc-kicker">Predicted shaking (theoretical)</div>
                     <h3 id="rc-title">Calculating…</h3>
                     <p id="rc-coords"></p>
                     <button type="button" class="x" id="rc-close" aria-label="Close details">
@@ -234,7 +253,7 @@
                     </button>
                 </div>
                 <dl class="stats">
-                    <div><dt>Peak ground accel.</dt><dd id="rc-pga">—</dd></div>
+                    <div><dt>Peak ground accel.</dt><dd id="rc-pga">—</dd><dd class="rng" id="rc-pga-range" hidden></dd></div>
                     <div><dt>From epicenter</dt><dd id="rc-dist">—</dd></div>
                 </dl>
                 <div class="fault">
@@ -242,12 +261,13 @@
                     <div class="t"><b>Nearest active fault</b><small id="rc-fault">Finding the nearest fault…</small></div>
                 </div>
                 <div class="eff" id="rc-eff-row" hidden><b id="rc-eff-label">What people would feel</b><span id="rc-eff"></span></div>
-                <div class="src"><span id="rc-src"></span><span>M7.1 Calapan</span></div>
+                <p class="note" id="rc-note" hidden>Predicted with Fukushima &amp; Tanaka (1990). Average ground conditions; actual shaking can be about 1.6x higher or lower.</p>
+                <div class="src"><span id="rc-src"></span><span id="rc-scn"></span></div>
             </section>
 
             <!-- Compact MMI legend: shown only while Shaking intensity is on (js/layer-panel.js) -->
             <div class="mini-leg" id="mini-legend" hidden>
-                <b>Shaking intensity · MMI</b>
+                <b>Predicted (theoretical) · MMI</b>
                 <div class="mmi" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <div class="mmi-k"><span>I</span><span>V</span><span>X</span></div>
             </div>
@@ -266,19 +286,23 @@
         </main>
     </div>
 
-    <!-- Scripts (order matters: helpers → panel/card → map → calculator → page UI) -->
+    <!-- Scripts (order matters: helpers → panel/card → map → calculator → scenario form → page UI) -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- georaster: used by the GEBCO bathymetry layer (js/gebco-terrain.js) -->
     <script src="https://unpkg.com/georaster@1.6.0/dist/georaster.browser.bundle.min.js"></script>
     <script src="https://unpkg.com/georaster-layer-for-leaflet@3.10.0/dist/georaster-layer-for-leaflet.min.js"></script>
+    <script src="js/pga-model.js"></script>
     <script src="js/active-faults.js"></script>
     <script src="js/research-faults.js"></script>
     <script src="js/gebco-terrain.js"></script>
+    <script src="js/intensity-surface.js"></script>
     <script src="js/nearest-fault.js"></script>
     <script src="js/results-card.js"></script>
     <script src="js/layer-panel.js"></script>
     <script src="js/place-labels.js"></script>
     <script src="js/map.js"></script>
     <script src="js/click-calculator.js"></script>
+    <script src="js/scenario-panel.js"></script>
     <script src="js/gravmag-layer.js"></script>
     <script src="js/map-ui.js"></script>
 </body>

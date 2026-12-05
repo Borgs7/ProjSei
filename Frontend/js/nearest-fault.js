@@ -50,7 +50,11 @@
             map.createPane('nearestFaultPane');
             map.getPane('nearestFaultPane').style.zIndex = 650;
 
-            map.on('click', (e) => this._onClick(e.latlng));
+            map.on('click', (e) => {
+                // While "Pick on map" is on, the click sets the epicenter instead (js/scenario-panel.js)
+                if (global.ScenarioPanel && ScenarioPanel.isPicking()) return;
+                this._onClick(e.latlng);
+            });
         },
 
         // The active-faults layer used for the offline estimate

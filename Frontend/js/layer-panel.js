@@ -68,7 +68,7 @@
             const row = this._row(id);
             if (!row) return;
 
-            row.classList.remove('is-loading', 'is-unavailable');
+            row.classList.remove('is-loading', 'is-waiting', 'is-unavailable');
             row.removeAttribute('title');
             row.querySelector('.lyr-sub').textContent = row.dataset.sub || '';
             row.querySelector('.tog').disabled = false;
@@ -106,6 +106,13 @@
             return !!layer && this._map.hasLayer(layer);
         },
 
+        // Switch a registered layer on (e.g. after a new scenario is calculated)
+        show(id) {
+            const layer = this._layers[id];
+            if (layer && !this._map.hasLayer(layer)) layer.addTo(this._map);
+            this._sync(id);
+        },
+
         _toggle(id) {
             const layer = this._layers[id];
             if (!layer) return;
@@ -136,7 +143,7 @@
             range.closest('.opac').querySelector('output').textContent = range.value + '%';
         },
 
-        // Compact MMI legend on the map: only while Shaking intensity is on
+        // Compact MMI legend on the map: only while Shaking intensity (predicted) is on
         _updateMiniLegend() {
             const el = document.getElementById('mini-legend');
             if (el) el.hidden = !this.isOn('pga');

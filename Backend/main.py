@@ -5,7 +5,10 @@ from database import engine, get_db
 import models
 
 # Import routers
-from routers import calculations, scenarios, statistics, hazards, gravmag
+# (The old /api/calculate router is gone: predicted shaking is now calculated in the
+#  browser with Fukushima & Tanaka 1990, Frontend/js/pga-model.js. The seismic_points
+#  table is kept in the database but no longer used.)
+from routers import scenarios, statistics, hazards, gravmag
 
 # ============================================
 # SEISCANPH API - v2.0
@@ -40,7 +43,6 @@ app.add_middleware(
 # ============================================
 # REGISTER ROUTERS
 # ============================================
-app.include_router(calculations.router)
 app.include_router(scenarios.router)
 app.include_router(statistics.router)
 app.include_router(hazards.router)
@@ -56,9 +58,7 @@ def root():
         "message": "SeiScanPH API v2.0",
         "status": "online",
         "endpoints": {
-            "calculate_intensity": "/api/calculate/intensity?lat=13.4&lon=121.0",
-            "pga_at_point": "/api/calculate/pga-at-point?lat=13.4&lon=121.0",
-            "data_stats": "/api/calculate/stats",
+            "nearest_fault": "/api/hazards/nearest-fault?lat=13.4&lon=121.0",
             "scenarios": "/api/scenarios",
             "default_epicenter": "/api/scenarios/default/epicenter",
             "active_faults": "/api/hazards/active-faults",
@@ -73,11 +73,11 @@ async def health_check():
     db = next(get_db())
     try:
         db.execute(text("SELECT 1"))
-        count = db.execute(text("SELECT COUNT(*) FROM seismic_points")).scalar()
+        count = db.execute(text("SELECT COUNT(*) FROM fault_lines")).scalar()
         return {
             "status": "healthy",
             "database": "connected",
-            "seismic_points_loaded": count
+            "fault_lines_loaded": count
         }
     except Exception as e:
         return {

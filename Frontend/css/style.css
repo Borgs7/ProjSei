@@ -284,87 +284,169 @@ input:focus-visible {
     border-right: 1px solid var(--line);
 }
 
-/* Active scenario card */
+/* Earthquake scenario form (js/scenario-panel.js) */
 .scen {
     position: relative;
-    overflow: hidden;
     margin: 14px 14px 0;
-    padding: 14px 16px;
+    padding: 12px 14px;
     border-radius: 14px;
     background: var(--navy);
     color: #fff;
+    color-scheme: dark;   /* native number-input arrows match the dark card */
     flex: none;
 }
 
+.scn-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 8px;
+}
+
 .scen .lbl {
+    margin: 0;
     font-family: var(--fm);
+    font-weight: 500;
     font-size: 10px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--gold);
 }
 
-.scen .row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 8px;
-}
-
-.mag {
-    padding: 6px 9px;
-    border-radius: 9px;
-    background: var(--red);
-    font-family: var(--fd);
-    font-weight: 900;
-    font-size: 22px;
-    line-height: 1;
-}
-
-.scen h2 {
-    margin: 0;
-    font-family: var(--fd);
-    font-size: 17px;
-    line-height: 1.15;
-}
-
-.scen p {
-    margin: 2px 0 0;
-    font-size: 12.5px;
-    color: #B8C3DE;
-}
-
-.scen .meta {
-    display: flex;
-    gap: 14px;
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
+.scn-tag {
     font-family: var(--fm);
-    font-size: 11px;
-    color: #D6DDEF;
-}
-
-.scen .meta b {
-    display: block;
-    font-size: 9.5px;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    color: #8F9BBD;
-}
-
-.scen .note {
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-    margin-top: 10px;
-    font-size: 11.5px;
+    font-size: 10px;
     color: #AAB4D0;
 }
 
-.scen .note svg {
-    flex: none;
-    margin-top: 1px;
+.scn-epi {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.scn-legend {
+    font-family: var(--fd);
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.scn-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border: 1px solid rgba(245, 204, 120, 0.6);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold);
+}
+
+.scn-pick:hover { background: rgba(245, 204, 120, 0.14); }
+
+.scn-pick[aria-pressed="true"] {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: var(--navy-ink);
+}
+
+.scn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 10px;
+    margin-top: 8px;
+}
+
+.scn-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    font-family: var(--fm);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #B8C3DE;
+}
+
+.scn-field input {
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+    padding: 0 9px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    font-family: var(--fb);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #fff;
+}
+
+.scn-field input::placeholder { color: #98A5C8; }
+
+.scn-field input[aria-invalid="true"] {
+    border-color: #FF8A80;
+    background: rgba(255, 107, 94, 0.14);
+}
+
+.scn-err {
+    margin: 8px 0 0;
+    padding: 7px 10px 7px 26px;
+    border-radius: 8px;
+    background: rgba(255, 107, 94, 0.16);
+    font-size: 12px;
+    line-height: 1.4;
+    color: #FFD0CA;
+}
+
+.scn-err li + li { margin-top: 3px; }
+
+.scn-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.scn-calc,
+.scn-ex {
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 9px;
+    font-family: var(--fd);
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.scn-calc {
+    border: 0;
+    background: var(--red);
+    color: #fff;
+}
+
+.scn-calc:hover { background: #C8161F; }
+
+.scn-ex {
+    flex: 1;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: transparent;
+    color: #fff;
+}
+
+.scn-ex:hover { background: rgba(255, 255, 255, 0.08); }
+
+.scen .note {
+    margin: 10px 0 0;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: #AAB4D0;
 }
 
 /* Tabs (behaviour in js/map-ui.js) */
@@ -466,6 +548,10 @@ input:focus-visible {
 
 .lyr.is-loading .lyr-sub { font-style: italic; }
 
+/* Waiting for the first Calculate (Shaking intensity, Epicenter) */
+.lyr.is-waiting { opacity: 0.6; }
+.lyr.is-waiting:hover { background: transparent; }
+
 .lyr.is-unavailable { opacity: 0.55; }
 .lyr.is-unavailable:hover { background: transparent; }
 .lyr.is-unavailable .lyr-sub { color: var(--red); }
@@ -480,7 +566,6 @@ input:focus-visible {
 }
 
 .sw-pga      { background: linear-gradient(135deg, #9FD9FF, #FFFF00, #FFA500, #FF0000); }
-.sw-contours { background: #FFF4E0; }
 .sw-red      { background: #FDECEC; }
 .sw-purple   { background: #F1ECFA; }
 .sw-gebco    { background: linear-gradient(135deg, #2F6AA8, #9CC6E6 45%, #7FBF6A 60%, #9B6B3D); }
@@ -619,6 +704,13 @@ input:focus-visible {
 .mmi-k.mono {
     font-family: var(--fm);
     font-size: 10.5px;
+}
+
+.leg-note {
+    margin: 8px 0 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-soft);
 }
 
 .lk {
@@ -767,6 +859,10 @@ input:focus-visible {
 .leaflet-grab { cursor: crosshair; }
 .leaflet-dragging .leaflet-grab { cursor: grabbing; }
 
+/* "Pick on map" (js/scenario-panel.js): crosshair everywhere, markers included */
+.leaflet-container.is-picking,
+.leaflet-container.is-picking .leaflet-interactive { cursor: crosshair; }
+
 /* "Click the map" hint and short messages (my location) */
 .hint,
 .toast {
@@ -868,7 +964,7 @@ input:focus-visible {
     font-family: var(--fm);
     font-weight: 600;
     font-size: 10px;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--ink-faint);
 }
@@ -898,7 +994,7 @@ input:focus-visible {
 
 .leaflet-control-attribution a { color: var(--navy); }
 
-/* Leaflet popups (faults, contours, epicenter) */
+/* Leaflet popups (faults, epicenter) */
 .leaflet-popup-content-wrapper {
     border-radius: 12px;
     box-shadow: var(--shadow);
@@ -1015,6 +1111,24 @@ input:focus-visible {
     font-weight: 500;
     font-size: 11.5px;
     color: var(--ink-faint);
+}
+
+/* ±1σ range under the PGA value */
+.card .stats dd.rng {
+    margin-top: 1px;
+    font-family: var(--fb);
+    font-weight: 500;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+}
+
+.card .note {
+    margin: 0;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-soft);
 }
 
 .card .fault {
@@ -1271,6 +1385,7 @@ input:focus-visible {
 
     .card .band h3 { font-size: 21px; }
     .card .eff { font-size: 12.5px; padding-top: 10px; padding-bottom: 12px; }
+    .card .note { font-size: 11.5px; padding-top: 8px; padding-bottom: 10px; }
     .card .src { display: none; }
 
     .toast { white-space: normal; max-width: calc(100% - 80px); text-align: center; }

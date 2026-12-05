@@ -2,9 +2,9 @@
  * results-card.js — the click result card on the hazard map (map.html).
  *
  * Replaces the old Leaflet popups. Two independent map-click handlers report
- * into it — click-calculator.js (intensity) and nearest-fault.js (nearest
- * fault) — and every update carries the clicked latlng, so a slow answer from
- * an earlier click can never overwrite the card for a newer one.
+ * into it — click-calculator.js (predicted shaking) and nearest-fault.js
+ * (nearest fault) — and every update carries the clicked latlng, so a slow
+ * answer from an earlier click can never overwrite the card for a newer one.
  *
  * Wiring (map.js, after the map is created):  ResultsCard.init(map);
  */
@@ -12,6 +12,7 @@
     'use strict';
 
     const NEUTRAL = '#F4E4C4';   // --cream: band colour while calculating / for messages
+    const KICKER = 'Predicted shaking (theoretical)';
 
     function formatCoords(latlng) {
         const lat = Math.abs(latlng.lat).toFixed(2) + '°' + (latlng.lat >= 0 ? 'N' : 'S');
@@ -43,6 +44,7 @@
     const ResultsCard = {
         _map: null,
         _key: null,
+        _latlng: null,
         _ring: null,
         _els: null,
 
@@ -51,9 +53,11 @@
             const $ = (id) => document.getElementById(id);
             this._els = {
                 card: $('result-card'), band: $('rc-band'), kicker: $('rc-kicker'),
-                title: $('rc-title'), coords: $('rc-coords'), pga: $('rc-pga'), dist: $('rc-dist'),
+                title: $('rc-title'), coords: $('rc-coords'), pga: $('rc-pga'),
+                pgaRange: $('rc-pga-range'), dist: $('rc-dist'),
                 fault: $('rc-fault'), effRow: $('rc-eff-row'), effLabel: $('rc-eff-label'),
-                eff: $('rc-eff'), src: $('rc-src'), close: $('rc-close')
+                eff: $('rc-eff'), note: $('rc-note'), src: $('rc-src'), scn: $('rc-scn'),
+                close: $('rc-close')
             };
             this._els.close.addEventListener('click', () => this.close());
             document.addEventListener('keydown', (e) => {
@@ -69,6 +73,11 @@
             return this._key === this._keyOf(latlng);
         },
 
+        /** The point the open card is about, or null when the card is closed. */
+        currentLatLng() {
+            return this._key ? this._latlng : null;
+        },
+
         /**
          * Start a new result. Both click handlers call this first; only the
          * first call for a given click resets the card to "Calculating…".
@@ -77,62 +86,67 @@
             const key = this._keyOf(latlng);
             if (key === this._key) return;
             this._key = key;
+            this._latlng = latlng;
 
             const els = this._els;
             this._setColour(NEUTRAL);
-            els.kicker.textContent = 'Expected shaking';
+            els.kicker.textContent = KICKER;
             els.title.textContent = 'Calculating…';
             els.coords.textContent = formatCoords(latlng);
             setStat(els.pga, '—');
+            els.pgaRange.hidden = true;
             setStat(els.dist, '—');
             els.fault.textContent = 'Finding the nearest fault…';
             els.effRow.hidden = true;
+            els.note.hidden = true;
             els.src.textContent = '';
+            els.scn.textContent = '';
             this._placeRing(latlng);
             els.card.hidden = false;
         },
 
         /**
-         * Intensity result. `data` uses the API's field names (the offline
-         * fallback builds the same shape): intensity_level, mmi, color,
-         * pga_value, distance_from_epicenter_km, description.
+         * Predicted shaking (js/click-calculator.js). `data`: mmi, intensity_level,
+         * description, pga, pgaLow, pgaHigh (cm/s²), distanceKm (from the epicenter).
+         * `scenario`: { magnitude, depthKm, ... } for the label at the bottom.
          */
-        showResult(latlng, data, source) {
+        showResult(latlng, data, scenario) {
             if (!this.isCurrent(latlng)) return;
             const els = this._els;
 
-            // Prefer the shared MMI table so the card, raster and legend always match
-            const colour = (data.mmi && typeof getIntensityDescription === 'function')
-                ? getIntensityDescription(data.mmi).color
-                : (data.color || NEUTRAL);
-
-            this._setColour(colour);
-            els.kicker.textContent = 'Expected shaking';
+            // The shared MMI table, so the card, map surface and legend always match
+            this._setColour(getIntensityDescription(data.mmi).color);
+            els.kicker.textContent = KICKER;
             els.title.textContent = String(data.intensity_level || '').replace(' — ', ' · ');
-            setStat(els.pga, formatPga(data.pga_value), 'cm/s²');
-            setStat(els.dist, formatKm(data.distance_from_epicenter_km), 'km');
+            setStat(els.pga, formatPga(data.pga), 'cm/s²');
+            els.pgaRange.textContent = `±1σ: ${formatPga(data.pgaLow)}–${formatPga(data.pgaHigh)}`;
+            els.pgaRange.hidden = false;
+            setStat(els.dist, formatKm(data.distanceKm), 'km');
             els.effLabel.textContent = 'What people would feel';
             els.eff.textContent = data.description || '';
             els.effRow.hidden = !data.description;
-            els.src.textContent = source === 'api'
-                ? 'PostGIS · IDW · Wald 1999'
-                : 'Offline data · IDW · Wald 1999';
+            els.note.hidden = false;
+            els.src.textContent = 'F&T 1990 · Wald 1999';   // Fukushima & Tanaka, named in the note above
+            els.scn.textContent = scenario ? `M${scenario.magnitude.toFixed(1)} · ${scenario.depthKm} km deep` : '';
         },
 
-        /** Outside-coverage / no-data / offline cases, shown in the same card. */
+        /** No scenario / outside the equation's range, shown in the same card. */
         showMessage(latlng, title, text, distanceKm) {
             if (!this.isCurrent(latlng)) return;
             const els = this._els;
             this._setColour(NEUTRAL);
-            els.kicker.textContent = 'No result';
+            els.kicker.textContent = 'No prediction';
             els.title.textContent = title;
             setStat(els.pga, '—');
+            els.pgaRange.hidden = true;
             if (distanceKm != null) setStat(els.dist, formatKm(distanceKm), 'km');
             else setStat(els.dist, '—');
             els.effLabel.textContent = 'Details';
             els.eff.textContent = text;
             els.effRow.hidden = !text;
+            els.note.hidden = true;
             els.src.textContent = '';
+            els.scn.textContent = '';
         },
 
         /** Nearest-fault line of the card (from nearest-fault.js). */
@@ -144,6 +158,7 @@
         close() {
             this._els.card.hidden = true;
             this._key = null;
+            this._latlng = null;
             if (this._ring) {
                 this._map.removeLayer(this._ring);
                 this._ring = null;
