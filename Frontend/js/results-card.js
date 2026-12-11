@@ -53,7 +53,7 @@
             const $ = (id) => document.getElementById(id);
             this._els = {
                 card: $('result-card'), band: $('rc-band'), kicker: $('rc-kicker'),
-                title: $('rc-title'), coords: $('rc-coords'), pga: $('rc-pga'),
+                title: $('rc-title'), scale: $('rc-scale'), coords: $('rc-coords'), pga: $('rc-pga'),
                 pgaRange: $('rc-pga-range'), dist: $('rc-dist'),
                 fault: $('rc-fault'), effRow: $('rc-eff-row'), effLabel: $('rc-eff-label'),
                 eff: $('rc-eff'), note: $('rc-note'), src: $('rc-src'), scn: $('rc-scn'),
@@ -92,6 +92,7 @@
             this._setColour(NEUTRAL);
             els.kicker.textContent = KICKER;
             els.title.textContent = 'Calculating…';
+            els.scale.hidden = true;
             els.coords.textContent = formatCoords(latlng);
             setStat(els.pga, '—');
             els.pgaRange.hidden = true;
@@ -106,28 +107,38 @@
         },
 
         /**
-         * Predicted shaking (js/click-calculator.js). `data`: mmi, intensity_level,
-         * description, pga, pgaLow, pgaHigh (cm/s²), distanceKm (from the epicenter).
+         * Predicted shaking (js/click-calculator.js). `data`: peis (from
+         * PGAModel.pgaToPEIS: numeral, name, effects, color), pga, pgaLow, pgaHigh (cm/s²),
+         * distanceKm (from the epicenter).
          * `scenario`: { magnitude, depthKm, ... } for the label at the bottom.
          */
         showResult(latlng, data, scenario) {
             if (!this.isCurrent(latlng)) return;
             const els = this._els;
+            const peis = data.peis;
 
-            // The shared MMI table, so the card, map surface and legend always match
-            this._setColour(getIntensityDescription(data.mmi).color);
+            // Colour from the shared PEIS table, so the card, map surface and legend always match
+            this._setColour(peis.color);
             els.kicker.textContent = KICKER;
-            els.title.textContent = String(data.intensity_level || '').replace(' — ', ' · ');
+            els.title.textContent = `${peis.numeral} · ${peis.name}`;
+            els.scale.hidden = false;
             setStat(els.pga, formatPga(data.pga), 'cm/s²');
             els.pgaRange.textContent = `±1σ: ${formatPga(data.pgaLow)}–${formatPga(data.pgaHigh)}`;
             els.pgaRange.hidden = false;
             setStat(els.dist, formatKm(data.distanceKm), 'km');
-            els.effLabel.textContent = 'What people would feel';
-            els.eff.textContent = data.description || '';
-            els.effRow.hidden = !data.description;
+            // PHIVOLCS's effects for this level, one bullet each (exact text, via textContent)
+            els.effLabel.textContent = `Intensity ${peis.numeral} effects (PHIVOLCS)`;
+            const list = document.createElement('ul');
+            peis.effects.forEach((text) => {
+                const li = document.createElement('li');
+                li.textContent = text;
+                list.append(li);
+            });
+            els.eff.replaceChildren(list);
+            els.effRow.hidden = false;
             els.note.hidden = false;
             els.src.textContent = 'F&T 1990 · Wald 1999';   // Fukushima & Tanaka, named in the note above
-            els.scn.textContent = scenario ? `M${scenario.magnitude.toFixed(1)} · ${scenario.depthKm} km deep` : '';
+            els.scn.textContent = scenario ? `Mw ${scenario.magnitude.toFixed(1)} · ${scenario.depthKm} km deep` : '';
         },
 
         /** No scenario / outside the equation's range, shown in the same card. */
@@ -137,6 +148,7 @@
             this._setColour(NEUTRAL);
             els.kicker.textContent = 'No prediction';
             els.title.textContent = title;
+            els.scale.hidden = true;
             setStat(els.pga, '—');
             els.pgaRange.hidden = true;
             if (distanceKm != null) setStat(els.dist, formatKm(distanceKm), 'km');

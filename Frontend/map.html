@@ -69,7 +69,7 @@
                         <label class="scn-field">Longitude °E
                             <input id="scn-lon" type="number" step="any" min="112" max="132" inputmode="decimal" placeholder="121.0220" aria-describedby="scn-error">
                         </label>
-                        <label class="scn-field">Magnitude (M)
+                        <label class="scn-field">Magnitude (Mw)
                             <input id="scn-mag" type="number" step="0.1" min="5" max="8" inputmode="decimal" placeholder="5.0–8.0" aria-describedby="scn-error">
                         </label>
                         <label class="scn-field">Depth (km)
@@ -105,7 +105,7 @@
                 <div class="grp">
                     <h3>Earthquake scenario</h3>
                     <!-- Both rows are registered by js/scenario-panel.js on the first Calculate -->
-                    <div class="lyr is-waiting" data-layer="pga" data-sub="Predicted (theoretical) · MMI">
+                    <div class="lyr is-waiting" data-layer="pga" data-sub="Predicted (theoretical) · PEIS (approximate)">
                         <span class="sw sw-pga" aria-hidden="true"></span>
                         <span class="t"><b>Shaking intensity</b><small class="lyr-sub">Calculate a scenario first</small></span>
                         <button type="button" class="tog" role="switch" aria-checked="false" aria-label="Shaking intensity, predicted" disabled></button>
@@ -182,11 +182,12 @@
 
             <!-- LEGEND -->
             <div class="pane leg" id="p-legend" role="tabpanel" aria-labelledby="tab-legend" hidden>
-                <h4>Shaking intensity (MMI) · predicted</h4>
+                <h4>Predicted intensity, PEIS (approximate)</h4>
                 <div class="mmi" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <div class="mmi-l" aria-hidden="true"><span>I</span><span>II</span><span>III</span><span>IV</span><span>V</span><span>VI</span><span>VII</span><span>VIII</span><span>IX</span><span>X</span></div>
-                <div class="mmi-k"><span>Not felt</span><span>Moderate</span><span>Extreme</span></div>
-                <p class="leg-note">Predicted (theoretical), up to 300 km from the epicenter: Fukushima &amp; Tanaka (1990), converted to MMI with Wald et al. (1999).</p>
+                <!-- PEIS level names: filled by js/click-calculator.js from PGAModel.PEIS (the official PHIVOLCS text) -->
+                <ol class="peis-list" id="peis-legend" aria-label="PHIVOLCS Earthquake Intensity Scale levels"></ol>
+                <p class="leg-note">Predicted (theoretical), up to 300 km from the epicenter: Fukushima &amp; Tanaka (1990). Intensity is estimated from PGA with Wald et al. (1999) until the research group provides a conversion.</p>
 
                 <h4>Faults</h4>
                 <div class="lk"><svg width="34" height="10" aria-hidden="true"><path d="M1 5h32" stroke="#d62728" stroke-width="3"/></svg>Active fault (PHIVOLCS)</div>
@@ -213,9 +214,13 @@
             <div class="pane about" id="p-about" role="tabpanel" aria-labelledby="tab-about" hidden>
                 <p>Set an earthquake's epicenter, magnitude and depth under Earthquake scenario and press Calculate. The map then shows the predicted shaking up to 300 km from the epicenter. Click any spot to see its predicted ground acceleration and how far the nearest active fault is.</p>
                 <p>Predicted with Fukushima &amp; Tanaka (1990). Average ground conditions; actual shaking can be about 1.6x higher or lower.</p>
+                <p>Magnitude is moment magnitude (Mw), as reported by PHIVOLCS; the equation was derived with surface-wave magnitude, which is close to Mw in the 5.0-8.0 range.</p>
+                <p>Average ground conditions. Rock and soil factors will be added once provided by the research group.</p>
+                <p>PEIS is based on observed effects and has no official PGA ranges. Intensity here is estimated from PGA using Wald et al. (1999) until the research group provides a conversion.</p>
                 <dl>
-                    <div><dt>Ground motion</dt><dd>Fukushima &amp; Tanaka (1990), BSSA 80(4). Peak ground acceleration from magnitude (M 5.0–8.0) and distance to the hypocenter, up to 300 km; ±1σ range shown</dd></div>
-                    <div><dt>Intensity</dt><dd>PGA → MMI using Wald et al. (1999)</dd></div>
+                    <div><dt>Ground motion</dt><dd>Fukushima &amp; Tanaka (1990), BSSA 80(4). Peak ground acceleration from moment magnitude (Mw 5.0–8.0) and distance to the hypocenter, up to 300 km; ±1σ range shown</dd></div>
+                    <div><dt>Intensity</dt><dd>PHIVOLCS Earthquake Intensity Scale (PEIS), approximate: estimated from PGA with Wald et al. (1999)</dd></div>
+                    <div><dt>PEIS levels</dt><dd>Names and effects from PHIVOLCS, phivolcs.dost.gov.ph</dd></div>
                     <div><dt>Active faults</dt><dd>PHIVOLCS active fault catalogue</dd></div>
                     <div><dt>Research faults</dt><dd>Austria et al. (2023); Frias et al. (2019); Rohrlach (2012); Bacud (1997)</dd></div>
                     <div><dt>Bathymetry</dt><dd>GEBCO Compilation Group (2026) GEBCO 2026 Grid</dd></div>
@@ -247,6 +252,7 @@
                 <div class="band" id="rc-band">
                     <div class="k" id="rc-kicker">Predicted shaking (theoretical)</div>
                     <h3 id="rc-title">Calculating…</h3>
+                    <p class="scale" id="rc-scale" hidden>PEIS (approximate)</p>
                     <p id="rc-coords"></p>
                     <button type="button" class="x" id="rc-close" aria-label="Close details">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -260,14 +266,14 @@
                     <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#FDECEC"/><path d="M6 21l6-9 4 5 8-9" fill="none" stroke="#d62728" stroke-width="2.4" stroke-linecap="round"/></svg>
                     <div class="t"><b>Nearest active fault</b><small id="rc-fault">Finding the nearest fault…</small></div>
                 </div>
-                <div class="eff" id="rc-eff-row" hidden><b id="rc-eff-label">What people would feel</b><span id="rc-eff"></span></div>
+                <div class="eff" id="rc-eff-row" hidden><b id="rc-eff-label">Effects</b><div id="rc-eff"></div></div>
                 <p class="note" id="rc-note" hidden>Predicted with Fukushima &amp; Tanaka (1990). Average ground conditions; actual shaking can be about 1.6x higher or lower.</p>
                 <div class="src"><span id="rc-src"></span><span id="rc-scn"></span></div>
             </section>
 
-            <!-- Compact MMI legend: shown only while Shaking intensity is on (js/layer-panel.js) -->
+            <!-- Compact PEIS legend: shown only while Shaking intensity is on (js/layer-panel.js) -->
             <div class="mini-leg" id="mini-legend" hidden>
-                <b>Predicted (theoretical) · MMI</b>
+                <b>Predicted intensity, PEIS (approximate)</b>
                 <div class="mmi" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <div class="mmi-k"><span>I</span><span>V</span><span>X</span></div>
             </div>

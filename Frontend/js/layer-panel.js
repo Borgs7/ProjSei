@@ -143,7 +143,7 @@
             range.closest('.opac').querySelector('output').textContent = range.value + '%';
         },
 
-        // Compact MMI legend on the map: only while Shaking intensity (predicted) is on
+        // Compact PEIS legend on the map: only while Shaking intensity (predicted) is on
         _updateMiniLegend() {
             const el = document.getElementById('mini-legend');
             if (el) el.hidden = !this.isOn('pga');

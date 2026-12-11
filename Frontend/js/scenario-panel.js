@@ -38,7 +38,7 @@
     let marker = null;
     let showingErrors = false;
 
-    const fmt = (s) => `M ${s.magnitude.toFixed(1)} · ${s.depthKm} km deep · ${s.lat.toFixed(4)}°N, ${s.lon.toFixed(4)}°E`;
+    const fmt = (s) => `Mw ${s.magnitude.toFixed(1)} · ${s.depthKm} km deep · ${s.lat.toFixed(4)}°N, ${s.lon.toFixed(4)}°E`;
 
     function readForm() {
         const n = (el) => (el.value.trim() === '' || el.validity.badInput) ? NaN : Number(el.value);
@@ -132,7 +132,7 @@
     }
 
     function popupHtml(s) {
-        return `<div class="map-popup"><h3>M ${s.magnitude.toFixed(1)} earthquake</h3>`
+        return `<div class="map-popup"><h3>Mw ${s.magnitude.toFixed(1)} earthquake</h3>`
             + `<p><strong>Epicenter:</strong> ${s.lat.toFixed(4)}°N, ${s.lon.toFixed(4)}°E</p>`
             + `<p><strong>Depth:</strong> ${s.depthKm} km</p>`
             + '<p>Predicted (theoretical) scenario, not a forecast.</p></div>';

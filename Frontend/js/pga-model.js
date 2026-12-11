@@ -11,6 +11,10 @@
  *   PGA in cm/s², M = magnitude, R in km. Standard deviation σ = 0.21 (log10 units),
  *   so ±1σ is PGA ÷ 10^0.21 to PGA × 10^0.21 (about 1.6× lower or higher).
  *
+ * M is the moment magnitude (Mw) the user enters, as reported by PHIVOLCS, used directly.
+ * The equation was derived with surface-wave magnitude, which is close to Mw for M 5.0–8.0.
+ * Average ground conditions only (no rock/soil factors yet).
+ *
  * Here R is the hypocentral distance, sqrt(epicentral² + depth²), with the epicentral
  * distance from the haversine formula. (The paper's R is the shortest distance to the
  * fault rupture; treating the quake as a point is a simplification that gives lower
@@ -18,6 +22,9 @@
  *
  * Used for M 5.0–8.0 (the magnitudes the equation was derived from) and up to 300 km
  * from the epicenter. Average ground conditions; no site amplification.
+ *
+ * Intensity is shown on the PHIVOLCS Earthquake Intensity Scale (PEIS) via pgaToPEIS(),
+ * an INTERIM conversion (see below).
  *
  * Plain JavaScript, no DOM: map.html uses window.PGAModel, and the Node unit test
  * (tests/pga-model.test.js) uses require().
@@ -73,6 +80,82 @@
         return Object.assign({ inRange: true, epicentralKm: epiKm }, pgaAt(scenario.magnitude, epiKm, scenario.depthKm));
     }
 
+    // ---- PHIVOLCS Earthquake Intensity Scale (PEIS), Intensity I–X ----
+    // Names and effects are copied exactly from PHIVOLCS (one entry per bullet on the page):
+    // https://www.phivolcs.dost.gov.ph/phivolcs-earthquake-intensity-scale/ (retrieved 2026-12-12).
+    // Colours are the map's existing intensity ramp, unchanged. PEIS[0] is Intensity I.
+    const PEIS = [
+        { numeral: "I", name: "Scarcely Perceptible", color: "#FFFFFF", effects: [
+            "Perceptible to people under favorable circumstances.",
+            "Delicately balanced objects are disturbed slightly.",
+            "Still Water in containers oscillates slowly."
+        ] },
+        { numeral: "II", name: "Slightly Felt", color: "#BFCCFF", effects: [
+            "Felt by few individuals at rest indoors.",
+            "Hanging objects swing slightly.",
+            "Still Water in containers oscillates noticeably."
+        ] },
+        { numeral: "III", name: "Weak", color: "#9FD9FF", effects: [
+            "Felt by many people indoors, especially on upper floors of buildings. Vibration is felt like one passing of a light truck. Dizziness and nausea are experienced by some people.",
+            "Hanging objects swing moderately.",
+            "Still water in containers oscillates moderately."
+        ] },
+        { numeral: "IV", name: "Moderately Strong", color: "#7FFFE6", effects: [
+            "Felt generally by people indoors and by some people outdoors. Light sleepers are awakened. Vibration is felt like the passing of a heavy truck.",
+            "Hanging objects swing considerably. Dinner, plates, glasses, windows, and doors rattle. Floors and walls of wood-framed buildings creak. Standing motor cars may rock slightly.",
+            "Liquids in containers are slightly disturbed. Water in containers oscillates strongly.",
+            "Rumbling sound may sometimes be heard."
+        ] },
+        { numeral: "V", name: "Strong", color: "#7FFF7F", effects: [
+            "Generally felt by most people indoors and outdoors. Many sleeping people are awakened. Some are frightened, some run outdoors. Strong shaking and rocking felt throughout the building.",
+            "Hanging objects swing violently. Dining utensils clatter and clink; some are broken. Small, light, and unstable objects may fall or overturn. Liquids spill from filled open containers. Standing vehicles rock noticeably.",
+            "Shaking of leaves and twigs of trees are noticeable."
+        ] },
+        { numeral: "VI", name: "Very Strong", color: "#FFFF00", effects: [
+            "Many people are frightened; many run outdoors. Some people lose their balance. Motorists feel like driving on flat tires.",
+            "Heavy objects or furniture move or may be shifted. Small church bells may ring. Wall plaster may crack. Very old or poorly built houses and human-made structures are slightly damaged, though well-built structures are not affected.",
+            "Limited rockfalls and rolling boulders occur in hilly to mountainous areas and escarpments. Trees are noticeably shaken."
+        ] },
+        { numeral: "VII", name: "Destructive", color: "#FFD27F", effects: [
+            "Most people are frightened and run outdoors. People find it difficult to stand on upper floors.",
+            "Heavy objects and furniture overturn or topple. Big church bells may ring. Old or poorly-built structures suffer considerable damage. Some well-built structures are slightly damaged. Some cracks may appear on dikes, fish ponds, road surface, or concrete hollow block walls.",
+            "Limited liquefaction, lateral spreading, and landslides are observed. Trees are shaken strongly. (Liquefaction is a process in which loose, saturated sand loses strength during an earthquake and behaves like a liquid)."
+        ] },
+        { numeral: "VIII", name: "Very Destructive", color: "#FFA500", effects: [
+            "People are panicky. People find it difficult to stand even outdoors.",
+            "Many well-built buildings are considerably damaged. Concrete dikes and foundations of bridges are destroyed by ground settling or toppling. Railway tracks are bent or broken.",
+            "Tombstones may be displaced, twisted, or overturned. Utility posts, towers, and monuments may tilt or topple. Water and sewer pipes may be bent, twisted or broken.",
+            "Liquefaction and lateral spreading cause human-made structures to sink, tilt, or topple. Numerous landslides and rockfalls occur in mountainous and hilly areas. Boulders are thrown out from their positions, particularly near the epicenter. Fissures and faults rupture may be observed. Trees are violently shaken. Water splashes or slops over dikes or banks of rivers."
+        ] },
+        { numeral: "IX", name: "Devastating", color: "#FF7F7F", effects: [
+            "People are forcibly thrown to ground. Many cry and shake with fear.",
+            "Most buildings are totally damaged. Bridges and elevated concrete structures are toppled or destroyed.",
+            "Numerous utility posts, towers, and monuments are tilted, toppled, or broken. Water sewer pipes are bent, twisted, or broken.",
+            "Landslides and liquefaction with lateral spreadings and sandboils are widespread. The ground is distorted into undulations. Trees are shaken very violently, with some toppled or broken. Boulders are commonly thrown out. River water splashes violently on slops over dikes and banks."
+        ] },
+        { numeral: "X", name: "Completely Devastating", color: "#FF0000", effects: [
+            "Practically all human-made structures are destroyed.",
+            "Massive landslides and liquefaction, large-scale subsidence and uplift of landforms, and many ground fissures are observed. Changes in river courses and destructive seiches in large lakes occur. Many trees are toppled, broken, and uprooted."
+        ] }
+    ];
+
+    /**
+     * INTERIM PGA → PEIS conversion, to be replaced when the research group provides one.
+     * PEIS is based on observed effects and has no official PGA ranges, so the intensity
+     * number is estimated with the Wald et al. (1999) PGA → MMI relation (PGA in cm/s²),
+     * rounded, kept between I and X (capped at X), and shown as that PEIS level.
+     * Returns { intensity: 1–10, numeral, name, effects: [...], color }.
+     */
+    function pgaToPEIS(pga) {
+        let n = 1;
+        if (pga > 0) {
+            const log = Math.log10(pga);
+            n = Math.round(log <= 1.82 ? 2.20 * log + 1.00 : 3.66 * log - 1.66);
+        }
+        n = Math.max(1, Math.min(10, n));
+        return Object.assign({ intensity: n }, PEIS[n - 1]);
+    }
+
     /**
      * Checks a scenario's numbers against the equation's limits.
      * Returns a list of { field, message } (empty when valid). Missing values are NaN/null.
@@ -106,7 +189,7 @@
     }
 
     return {
-        SIGMA_LOG10, SIGMA_FACTOR, MAX_DISTANCE_KM, MAGNITUDE, DEPTH_KM, REGION,
-        pga, pgaAt, epicentralKm, predict, validate
+        SIGMA_LOG10, SIGMA_FACTOR, MAX_DISTANCE_KM, MAGNITUDE, DEPTH_KM, REGION, PEIS,
+        pga, pgaAt, epicentralKm, predict, validate, pgaToPEIS
     };
 });

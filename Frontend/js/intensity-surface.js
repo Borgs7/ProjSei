@@ -2,15 +2,13 @@
  * intensity-surface.js — the "Shaking intensity" layer on the hazard map (map.html).
  *
  * Draws the predicted shaking for the current scenario in the browser: a grid of
- * 0.03° cells out to 300 km from the epicenter, each coloured by its MMI
- * (Fukushima & Tanaka 1990 PGA from js/pga-model.js → Wald et al. 1999 MMI, with the
- * same colours as the legend and the results card). Nothing is drawn beyond 300 km.
+ * 0.03° cells out to 300 km from the epicenter, each coloured by its PEIS level
+ * (Fukushima & Tanaka 1990 PGA → PGAModel.pgaToPEIS(), the interim Wald et al. 1999
+ * conversion, both in js/pga-model.js; same colours as the legend and the results card).
+ * Nothing is drawn beyond 300 km.
  *
  *   const surface = IntensitySurface.create();      // a Leaflet GridLayer (canvas tiles)
  *   surface.setScenario({ lat, lon, magnitude, depthKm });
- *
- * Needs pgaToMMI() and getIntensityDescription() from js/click-calculator.js
- * (only called when tiles are drawn, i.e. after a scenario is set).
  */
 (function (global) {
     'use strict';
@@ -34,15 +32,13 @@
 
         setScenario(scenario) {
             this._scenario = scenario;
-            this._colours = {};
             this.options.bounds = scenario ? rangeBounds(scenario) : null;
             this.redraw();
             return this;
         },
 
         _colour(pga) {
-            const mmi = pgaToMMI(pga);
-            return this._colours[mmi] || (this._colours[mmi] = getIntensityDescription(mmi).color);
+            return PGAModel.pgaToPEIS(pga).color;
         },
 
         createTile(coords) {
