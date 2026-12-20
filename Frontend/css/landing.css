@@ -559,15 +559,22 @@ button:focus-visible,
 /* ============================================
    DATA & RESOURCES  (source cards)
    ============================================ */
+/* 4 per row on desktop, 2 on tablets, 1 on phones (see RESPONSIVE) */
 .source-grid {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
     margin-top: 36px;
 }
 
+.source-grid > li {
+    display: flex;   /* lets each card fill its row's height */
+}
+
+/* The whole card is the link to the source's official site */
 .source-card {
+    flex: 1;
     display: grid;
     grid-template-columns: 10px minmax(0, 1fr);
     gap: 14px;
@@ -576,6 +583,31 @@ button:focus-visible,
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--paper);
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.source-card:hover,
+.source-card:focus-visible {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 36, 96, 0.08);
+}
+
+.source-card:focus-visible {
+    border-radius: var(--radius);   /* the site's red focus outline, following the card's corners */
+}
+
+/* Small external-link arrow after the name */
+.source-name .ext {
+    margin-left: 0.35em;
+    font-weight: 500;
+    color: var(--slate);
+    transition: color 0.18s ease;
+}
+
+.source-card:hover .ext,
+.source-card:focus-visible .ext {
+    color: var(--red);
 }
 
 /* Gold dot */
@@ -757,6 +789,12 @@ button:focus-visible,
 /* ============================================
    RESPONSIVE
    ============================================ */
+@media (max-width: 960px) {
+    .source-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 900px) {
     .about-grid {
         grid-template-columns: 1fr;
@@ -823,6 +861,9 @@ button:focus-visible,
 }
 
 @media (max-width: 520px) {
+    .source-grid {
+        grid-template-columns: 1fr;
+    }
     .footer-grid {
         grid-template-columns: 1fr;
         gap: 36px;
@@ -838,5 +879,9 @@ button:focus-visible,
     }
     *, *::before, *::after {
         transition: none !important;
+    }
+    .source-card:hover,
+    .source-card:focus-visible {
+        transform: none;
     }
 }
